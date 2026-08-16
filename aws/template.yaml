@@ -1,0 +1,61 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: PluginHive AWS Infrastructure - CloudShip Logistics Suite (S3, DynamoDB, SES)
+
+Globals:
+  Function:
+    Timeout: 30
+    MemorySize: 512
+    Environment:
+      Variables:
+        NODE_ENV: production
+        AWS_S3_BUCKET_NAME: !Ref ShippingDocsBucket
+        AWS_DYNAMODB_TABLE_NAME: !Ref OrdersTable
+
+Resources:
+  # 1. AWS S3 Bucket for Shipping Labels and Invoices
+  ShippingDocsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "pluginhive-shipping-docs-${AWS::AccountId}-${AWS::Region}"
+      CorsConfiguration:
+        CorsRules:
+          - AllowedHeaders: ["*"]
+            AllowedMethods: ["GET", "PUT", "POST", "DELETE", "HEAD"]
+            AllowedOrigins: ["*"]
+            MaxAge: 3000
+
+  # 2. AWS DynamoDB Table for Shipping Orders Ledger
+  OrdersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: PluginHiveOrders
+      AttributeDefinitions:
+        - AttributeName: orderId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: orderId
+          KeyType: HASH
+      BillingMode: PAY_PER_REQUEST
+
+  # 3. AWS Lambda Function for Express API Backend (Optional Serverless setup)
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../server/
+      Handler: lambda.handler
+      Runtime: nodejs20.x
+      Events:
+        ApiEvent:
+          Type: Api
+          Properties:
+            Path: /{proxy+}
+            Method: ANY
+
+Outputs:
+  S3BucketName:
+    Description: "AWS S3 Document Vault Bucket Name"
+    Value: !Ref ShippingDocsBucket
+  DynamoDbTableName:
+    Description: "AWS DynamoDB Orders Table Name"
+    Value: !Ref OrdersTable

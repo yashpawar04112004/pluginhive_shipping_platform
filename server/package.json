@@ -1,0 +1,34 @@
+{
+  "name": "pluginhive-shipping-server",
+  "version": "1.0.0",
+  "description": "Node.js Express Backend with AWS SDK v3 Integration for PluginHive Shipping & Logistics Suite",
+  "main": "index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js",
+    "test": "node --test"
+  },
+  "keywords": [
+    "nodejs",
+    "express",
+    "aws-sdk",
+    "s3",
+    "dynamodb",
+    "ses",
+    "shipping",
+    "pluginhive"
+  ],
+  "author": "Yash Pawar",
+  "license": "ISC",
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.600.0",
+    "@aws-sdk/client-s3": "^3.600.0",
+    "@aws-sdk/client-ses": "^3.600.0",
+    "@aws-sdk/lib-dynamodb": "^3.600.0",
+    "@aws-sdk/s3-request-presigner": "^3.600.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2"
+  }
+}
